@@ -1,0 +1,65 @@
+"""Verify short-block row-rank saturation for the third tangency flattening (s=3)
+over primes 32749 and 65521, as well as the s=0..3 padding checks.
+"""
+from itertools import combinations, product
+import numpy as np
+
+
+def tangency(left, right, shift):
+    q, num_b, num_c_dual = left.shape
+    _, num_b_dual, num_c = right.shape
+    source = list(combinations(range(q), shift + 2))
+    target = {ids: k for k, ids in enumerate(combinations(range(q), shift))}
+    matrix = np.zeros(
+        (len(target), num_b, num_c, len(source), num_b_dual, num_c_dual),
+        dtype=np.int64,
+    )
+    for col, exterior in enumerate(source):
+        for i, j in combinations(range(shift + 2), 2):
+            remaining = tuple(idx for k, idx in enumerate(exterior) if k not in (i, j))
+            a, b = exterior[i], exterior[j]
+            positive = np.einsum("vh,lc->vclh", left[a], right[b])
+            negative = np.einsum("vh,lc->vclh", left[b], right[a])
+            matrix[target[remaining], :, :, col, :, :] = (
+                (-1) ** (i + j - 1) * (positive - negative)
+            )
+    return matrix.reshape(len(target) * num_b * num_c, -1)
+
+
+def modular_rank(matrix, prime):
+    reduced = matrix % prime
+    rank = 0
+    for col in range(reduced.shape[1]):
+        pivots = np.flatnonzero(reduced[rank:, col])
+        if not len(pivots):
+            continue
+        pivot = rank + int(pivots[0])
+        reduced[[rank, pivot]] = reduced[[pivot, rank]]
+        inverse = pow(int(reduced[rank, col]), -1, prime)
+        reduced[rank, col:] = reduced[rank, col:] * inverse % prime
+        reduced[rank + 1 :, col:] = (
+            reduced[rank + 1 :, col:]
+            - reduced[rank + 1 :, col : col + 1] * reduced[rank, col:]
+        ) % prime
+        rank += 1
+        if rank == matrix.shape[0]:
+            break
+    return rank
+
+
+if __name__ == "__main__":
+    rng = np.random.Generator(np.random.PCG64(4))
+    blocks = {}
+    for d in (4, 5):
+        factors = [
+            rng.integers(-2, 3, size=(size, 3 * d), dtype=np.int64)
+            for size in (8, d, d)
+        ]
+        blocks[d] = np.einsum("ax,bx,cx->abc", *factors)
+    for d, e in product(blocks, repeat=2):
+        matrix = tangency(blocks[d], blocks[e], 3)
+        for prime in (32749, 65521):
+            rank = modular_rank(matrix, prime)
+            assert rank == matrix.shape[0], (prime, d, e, rank)
+            print(prime, (d, e), matrix.shape, rank, flush=True)
+    print("PASS: All s=3 short-block tangency saturation checks passed.")

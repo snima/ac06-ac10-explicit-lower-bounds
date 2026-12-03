@@ -1,0 +1,17 @@
+# Large binary checkpoints and local caches
+*.npz
+ckpt_*/
+__pycache__/
+*.py[cod]
+*.so
+
+# LaTeX build artifacts (keep final PDFs)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc

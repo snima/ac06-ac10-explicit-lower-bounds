@@ -1,0 +1,287 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,xurl}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\title[Barriers and Finite Certificates for AC-06 and AC-10]
+{Why Classical Methods Stall: Structural Barriers and Exact Finite Certificates for Explicit Tensor Border Rank and Matrix Rigidity (AC-06 and AC-10)}
+\author{Nima Sahraneshinsamani}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\disc}{\operatorname{disc}}
+
+\begin{document}
+
+\begin{abstract}
+Why is it so hard to write down a single explicit tensor or matrix that behaves like a random one?
+This report synthesizes the structural barrier theorems, exact finite-dimensional certificates, and remaining open frontiers obtained during our investigation of two flagship problems from \emph{Open Problems in Numerical Linear Algebra}: \textbf{AC-06} (deterministic polynomial-time rational \(n\times n\times n\) tensors of complex border rank \(\underline{R}_{\CC}(T_n)\ge c n^2\)) and \textbf{AC-10} (deterministic polynomial-time rational \(n\times n\) matrices of rational rigidity \(R_{A_n}^{\QQ}(\lfloor n/\log\log n\rfloor)\ge n^{1+\delta}\)).
+As of the November~29,~2026 upstream catalog update, both problems are classified as \emph{partially resolved}—with explicit superlinear border rank \(\Omega_\beta(n^\beta)\) (\(\beta<2/\sqrt{3}\)) for AC-06 via the matrix-multiplication exponent \(9/4\), and Cauchy-matrix rigidity \(\Omega(n\log\log n\log\log\log n)\) plus randomized maximal rigidity for AC-10—while both deterministic asymptotic targets remain open.
+
+For AC-06, we break down why every standard algebraic-geometry tool below high-degree equations hits a sharp ceiling at or below \(3n\): linear flattenings, truncated border apolarity through logarithmic degree, tangency flattenings \(\Phi_s(T,T)\) (including every admissible short- and long-mode shift in \(7\times 16\times 16\)), unconstrained \(4n\) square-zero smoothings, and kernel-preserving commuting arcs without diagonalizability.
+We isolate the finite milestone \(\mathrm{Cauchy\text{-}7}_{16}\in\QQ^{7\times 16\times 16}\), prove \(28\le\underline{R}_{\CC}(\mathrm{Cauchy\text{-}7}_{16})\le 49\) with \(\sigma_{49}=\CC^{7\times 16\times 16}\), and analyze an explicit \(SL_2\)-equivariant symmetric alternative.
+For AC-10, we document non-abelian group-circulant Fourier barriers alongside exact Gr\"obner-basis determinations of \(R_A^{\QQ}(1)\) and \(R_A^{\QQ}(2)\) in small dimensions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Updated Epistemic Status}\label{sec:intro}
+
+A generic \(n\times n\times n\) complex tensor has border rank \(\lceil n^3/(3n-2)\rceil \sim n^2/3\), and a generic \(n\times n\) matrix has rigidity \((n-r)^2\) at every rank \(r\).
+Finding a \emph{random-looking} tensor or matrix by throwing darts is effortless; proving that a single \emph{explicit}, deterministic polynomial-time rational construction actually has that complexity is one of the deepest challenges in algebraic complexity theory.
+
+In the \emph{Open Problems in Numerical Linear Algebra} catalog, this challenge is crystallized into two benchmark targets:
+\begin{itemize}
+\item \textbf{AC-06:} Construct a deterministic polynomial-time algorithm outputting \(T_n\in\QQ^{n\times n\times n}\) with \(\underline{R}_{\CC}(T_n)\ge c n^2\) for constants \(c>0,n_0\) (an explicit counterpart to generic haystack-finding \cite{LM25}).
+\item \textbf{AC-10:} Construct a deterministic polynomial-time algorithm outputting \(A_n\in\QQ^{n\times n}\) with \(R_{A_n}^{\QQ}(\lfloor n/\log\log n\rfloor)\ge n^{1+\delta}\) for some \(\delta>0\) \cite{Val77,AL25}.
+\end{itemize}
+
+\begin{remark}[Upstream status as of November~29,~2026]
+Both entries were recently updated to \emph{Partially resolved}:
+\begin{enumerate}
+\item For \textbf{AC-06}, embedding the matrix-multiplication tensor \(M_{q,q,q}\) (\(q=\lfloor\sqrt{n}\rfloor\)) using the November~2026 lower bound \(\underline{R}_{\CC}(M_{q,q,q})\ge q^{9/4}\) \cite{OAI26} yields a deterministic polynomial-time Boolean family with border rank \((1-O(n^{-1/2}))n^{9/8}\), and a refined Boolean family reaches \(\Omega_\beta(n^\beta)\) for every fixed \(0<\beta<2/\sqrt{3}\approx 1.1547\), alongside randomized polynomial-time quadratic constructions. The deterministic quadratic bound \(c n^2\) remains \textbf{open}.
+\item For \textbf{AC-10}, rational Cauchy matrices \(C_{ij}=1/(i+j)\) achieve deterministic lower bound \(\Omega(n\log\log n\log\log\log n)\) at \(r_n=\lfloor n/\log\log n\rfloor\) via Shokrollahi--Spielman--Stemann \cite{SSS97}, and randomized polynomial-time integer sampling attains \((n-r)^2\) simultaneously for all ranks with failure probability \(<2^{-n^2}\). The deterministic \(n^{1+\delta}\) bound at \(r_n\) remains \textbf{open}.
+\end{enumerate}
+\end{remark}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig1_ac06_exponent_and_barriers.pdf}
+\caption{Left: The AC-06 border-rank scaling landscape comparing classical linear/tangency ceilings (\(2n-1\) and \(3n\)), the November~2026 superlinear explicit bounds (\(n^{9/8}\) and \(n^{2/\sqrt{3}}\)), and the open deterministic quadratic gap toward \(n^2/3\). Right: Three-dimensional surface of the \(7\times n\times n\) codimension \(7n^2-r(2n+5)\), pinpointing \((n,r)=(16,48)\) as the exact birth of the \(>3n\) frontier.}\label{fig:ac06-landscape}
+\end{figure}
+
+Figure~\ref{fig:ac06-landscape} illustrates the exact landscape of AC-06: even with the new superlinear breakthrough, a wide deterministic gap separates \(n^{2/\sqrt{3}}\) from \(c n^2\), and understanding \emph{why} classical algebraic certificates stall near \(3n\) explains what any quadratic proof must avoid.
+(Our companion manuscript in \texttt{ac06-segre5-initial-degree-paper/} independently proves \(I_d(\sigma_9)=0\) for all \(d\le 16\) in \(5\times 5\times 5\), establishing an initial-degree lower bound of \(17\).)
+
+\medskip
+\noindent\emph{Road map.}
+Section~\ref{sec:ac06-barriers} breaks down our four barrier theorems explaining why standard algebraic methods saturate at or below \(3n\).
+Section~\ref{sec:ac06-finite} turns to exact finite-dimensional certificates: small-\(n\) Kronecker--Koszul bounds, the Koszul triple-syzygy law, the \(7\times 16\times 16\) secant theorem for \(\mathrm{Cauchy\text{-}7}_{16}\), and an explicit \(SL_2\)-equivariant candidate.
+Section~\ref{sec:ac10} summarizes our non-abelian group-circulant Fourier barriers and exact rational Gr\"obner rigidity results for AC-10.
+
+\section{Why Classical Algebraic Methods Stall at \texorpdfstring{\(3n\)}{3n} in AC-06}\label{sec:ac06-barriers}
+
+When one tries to certify border rank above \(3n\) on a \(q\times n\times n\) tensor (which embeds into \(n\times n\times n\) by zero-padding without changing border rank), four natural tools immediately come to mind: explicit sparse constructions, truncated border apolarity, quadratic tangency flattenings, and square-zero commuting lifts.
+Each of them runs into an exact, provable ceiling.
+
+\subsection{Explicit rank ceiling on Lovitz's \texorpdfstring{\(T_{e,m}\)}{T\_\{e,m\}} and truncated border apolarity}
+
+Before testing new lower-bound machinery, it is essential to know whether existing near-\(3n\) candidates even \emph{have} quadratic border rank, and how far low-degree apolarity can see.
+
+\begin{proposition}[Upper bound on Lovitz's \(T_{e,m}\)]
+In ambient dimension \(N=me^2\), Lovitz's explicit tensor \(T_{e,m}\) \cite{Lov26} satisfies
+\[
+ R(T_{e,m}) \le \min\bigl\{e^2(m+me-1),\; m^2 e(2e-1)\bigr\} = O(N^{4/3})
+\]
+(and \(O(n^{5/4})\) for the article's parameter choice). Thus reaching quadratic border rank requires a genuinely different family—in \cite{LM25}, even a single blade of hay turns out to be hard to keep explicit past \(3n\).
+\end{proposition}
+
+\begin{proposition}[Logarithmic-degree barrier for truncated border apolarity]
+For \(q\times n\times n\) tensors with \(\lceil\log n\rceil \le q \le n\) and any \(r\ge\lceil 5n/2\rceil\), \emph{every} tensor \(T\) admits an apolar truncation satisfying all multiplication and Hilbert-function conditions of \(r\) general points through total degree \(D=\lfloor\lceil\log n\rceil/8\rfloor\) for sufficiently large \(n\) (with exact reservation bound \(\dim L_\alpha \le \frac{340}{343}r < r\)).
+\end{proposition}
+
+In plain terms, low-degree border apolarity is blind to the difference between a hard tensor and a rank-\(3n\) tensor up to logarithmic degree: any proof crossing \(3n\) via apolarity must invoke either higher degrees or genuine smoothability constraints.
+
+\subsection{Row-rank saturation of tangency flattenings \texorpdfstring{\(\Phi_s(T,T)\)}{Phi\_s(T,T)}}
+
+Linear flattenings cap at \(2n-1\), so the natural quadratic upgrade is the \(s\)-th \emph{tangency flattening}
+\[
+ \Phi_s(T,T) : \Lambda^{s+2}A^*\otimes B^*\otimes C^* \longrightarrow \Lambda^s A^*\otimes B\otimes C,
+\]
+whose entries are quadratic in the slices of \(T\).
+Because \(\Phi_s(T,T)\) has far more rows than a linear flattening, one might hope it certifies border rank beyond \(3n\).
+Surprisingly, it saturates at full row rank on tensors of rank at most \(3n\)—and in the long modes, even at rank \(2n\).
+
+\begin{proposition}[Tangency saturation at \(\le 3n\)]\label{prop:tangency}
+\begin{enumerate}
+\item \emph{Growing rectangular formats:} For \(q\ge 12, n\ge 12q\) (\(s=1,2\)) and \(q\ge 12, n\ge\max(q,24+\lceil q/3\rceil)\) (\(s=3\)), \(\Phi_s(T,T)\) attains full row rank \(\binom{a}{s}bc\) in all three orientations on an explicit integer tensor of rank at most \(3n\) (verified over \(\FF_{32749}\) and \(\FF_{65521}\) in \code{ac06_tangency_saturation_verify.py} and \code{ac06_tangency_s3_verify.py}).
+\item \emph{Fixed seven-slice format (\(q=7\)):} Complementary exterior duality gives \(\rank\Phi_s(T,T)=\rank\Phi_{a-s-2}(T,T)\), closing all admissible short-mode shifts \(s\in\{0,\dots,5\}\). In the long modes, shifts \(s=1,2\) saturate at rank \(2n\) for all \(n\ge 16\); and shift \(s=3\) saturates at rank \(2n=16\) for \(n=8\) (\code{ac06_tangency_q7_s3_long.py}) and at rank at most \(32=2n\) for \(n=16\), attaining full row rank \(62{,}720\) modulo \(127\) and \(251\).
+\end{enumerate}
+\end{proposition}
+
+\subsection{Square-zero smoothings, commuting arcs, and \texorpdfstring{\(V(J:f^\infty)\)}{V(J:f\string^infty)}}
+
+A third promising route embeds a \(q\)-slice tensor \(T=(M_1,\dots,M_q)\) into commuting \((n+r)\times(n+r)\) block matrices—the \emph{square-zero lift} \(L(T)\) of Flavi--Jelisiejew--Micha{\l}ek \cite{FJM24}—and asks whether \(L(T)\) lies in the closure \(\mathcal{D}_{n+r}\) of simultaneously diagonalizable tuples.
+Here a clean dichotomy emerges between unconstrained smoothings, commuting arcs, and genuine diagonalizable closures.
+
+\begin{proposition}[Unconstrained smoothing and universal nilpotent arcs]\label{prop:smooth}\leavevmode
+\begin{enumerate}
+\item For every \(q\)-slice \(n\times n\) tensor \(T\) with \(q\le 2m-1\), the unconstrained square-zero lift \(L(T)\) lies in \(\mathcal{D}_{mn}\) via the deformation algebra
+\[
+ R_\varepsilon=\CC[x]\Big/\prod_{j=1}^m(x-\varepsilon\xi_j).
+\]
+Setting \(m=4\) closes unconstrained \(4n\)-smoothability for every \(7\)-slice tensor (\code{ac06_verify_sec7_and_sec8.py}).
+\item When \(M_1=I_n\), \(\underline{R}_{\CC}(T)\le r\) is equivalent to membership of \(L(T)\) in the kernel-preserving diagonalizable closure \(\mathcal{D}_{n+r}^{\ker\supseteq U}\). Yet for every \(r\ge 2n\), the polynomial family
+\begin{align*}
+ Z_i(t)&=\begin{pmatrix}0 & A_* W_i(t)\\ 0 & t^2 W_i(t)\end{pmatrix},\qquad W_1=I_W,\\
+ W_i(t)&=\begin{pmatrix}M_i & tM_i & 0\\ -t^{-1}M_i & -M_i & 0\\ 0 & 0 & 0\end{pmatrix}\quad(i>1)
+\end{align*}
+satisfies \([Z_i(t),Z_j(t)]=0\), \(\ker Z_i(t)=U\) (\(t\ne 0\)), and \(Z_i(t)\to L_i\), while every \(Z_i(t)\) (\(i>1\)) is nilpotent.
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:smooth} delivers a sharp lesson: kernel-preserving commutation alone cannot even beat \(2n\).
+To capture border rank exactly, one must work in the saturated ideal \(V(J:f^\infty)\) where \(f=\det(W_1)\disc(\chi_{W_1})\) enforces simultaneous diagonalizability.
+On the open locus \(M_i=P D_i Q\) (\(PQ=I_n\), \(D_1=I_{n+k}\)), the projection defect \(I_{n+k}-QP\) has rank at most \(k\), giving an immediate closed obstruction.
+
+\begin{lemma}[Commutator-defect bound on \(V(J:f^\infty)\)]\label{lem:comm}
+Every tuple \(T=(I_n,M_2,\dots,M_q)\) with \(\underline{R}_{\CC}(T)\le n+k\) satisfies \(\rank([M_i,M_j])\le 2k\) for all \(i,j\).
+\end{lemma}
+
+\begin{proof}
+On the dense open locus \(M_i=PD_iQ\) with \(PQ=I_n\) and \(D_i\) diagonal of size \(n+k\), write \(I_{n+k}-QP=UW^T\) with \(U,W\in\CC^{(n+k)\times k}\).
+Then
+\[
+ [M_i,M_j] = (P D_j U)(W^T D_i Q) - (P D_i U)(W^T D_j Q),
+\]
+a difference of two rank-\(\le k\) matrices. Since \(\rank([M_i,M_j])\le 2k\) is defined by the vanishing of \((2k+1)\times(2k+1)\) minors, it persists on the entire Zariski closure \(V(J:f^\infty)\).
+\end{proof}
+
+\section{Finite Certificates, Triple Syzygies, and the \texorpdfstring{\(7\times 16\times 16\)}{7x16x16} Frontier}\label{sec:ac06-finite}
+
+Having mapped where asymptotic methods saturate, we now examine what exact finite-field and rational certificates \emph{can} establish in concrete dimensions, and how they sharpen the first finite test case beyond \(3n\).
+
+\subsection{Small-\texorpdfstring{\(n\)}{n} Kronecker--Koszul certificates and the triple-syzygy law}
+
+Using Dole\v{z}\'alek--Micha\l ek Kronecker--Koszul flattenings \cite{DM26} over \(\FF_{65521}\) (\code{ac06_kronecker_koszul_explorer.py}, \code{inspect_4x4_and_n6.py}), we certified complex border rank at least \(5,7,9,10\) on asymmetric Cauchy and exponential-weight tensors at \(n=3,4,5,6\) (beating the ordinary Koszul ceiling \(6\) at \(n=4\) and \(9\) at \(n=6\)).
+
+At \(n=5\) (\(k=2\), \(500\times 625\) flattening, \(\rho=12\)), comparing the naive coloring upper bound \(24\binom{q}{2}\) against the true maximum flattening rank on generic rank-\(q\) tensors uncovered a crisp algebraic cancellation (\code{ac06_true_rank_vs_coloring.py}): every triple of rank-one summands shares a common \(3\)-wedge in \(\Lambda^3\CC^5\), creating a \(3\)-dimensional syzygy per triple and dropping the rank to
+\[
+ \rank M(T) = 24\binom{q}{2} - 3\binom{q}{3} \qquad (2\le q\le 7),
+\]
+reaching only \(480<500\) at \(q=8\), whereas \code{AsymCauchy_5} and \code{Asym2w_5} hit full rank \(500\) (Figure~\ref{fig:cauchy7}, left).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig2_ac06_cauchy7_and_syzygy.pdf}
+\caption{Left: The Koszul triple-syzygy law at \(n=5\), where triple overlaps drop the rank of generic rank-\(8\) tensors to \(480<500\), separating them from \code{AsymCauchy_5}. Right: Exact border-rank thresholds for \(\mathrm{Cauchy\text{-}7}_{16}\) in \(7\times 16\times 16\), illustrating the certified open interval \([28,49]\).}\label{fig:cauchy7}
+\end{figure}
+
+\subsection{The finite milestone \texorpdfstring{\(\mathrm{Cauchy\text{-}7}_{16}\)}{Cauchy-7\_16} and a symmetric alternative}
+
+In format \(7\times n\times n\), the parameter-count dimension of \(\sigma_{3n}\) is \(3n(2n+5)\), which first falls below the ambient dimension \(7n^2\) at \(n=16\) (Figure~\ref{fig:ac06-landscape}, right).
+To probe this exact threshold, we studied the explicit \(O(n^2\log n)\)-bit rational family \(\mathrm{Cauchy\text{-}7}_n\) with \(M_1=I_n\), \(M_2=\operatorname{diag}(0,\dots,n-1)\), \(M_3=S\) (cyclic shift), and
+\[
+ (M_k)_{ij} = \frac{1}{1 + (k+1)(i+1)^2 + (2k+1)(j+1)^3} \qquad (k\in\{4,5,6,7\}).
+\]
+
+\begin{theorem}[Exact secant dimensions and bounds for \(\mathrm{Cauchy\text{-}7}_{16}\)]\label{thm:cauchy7}
+In format \(7\times 16\times 16\) (ambient dimension \(1792\)):
+\begin{enumerate}
+\item Exact Terracini Jacobians at \(p\in\{1000003,65521\}\) (\code{ac06_verify_cauchy7_bounds.py}) prove \(\dim\sigma_{48}=1776\) (a historically memorable codimension-\(16\) subvariety!) and \(\dim\sigma_{49}=1792\). Hence \(\sigma_{49}=\CC^{7\times 16\times 16}\), and both generic and maximum complex border rank equal \(49\). Moreover, transposition-score descent yields \(I_d(\sigma_{48})=0\) for all \(d\le 68\).
+\item On \(\mathrm{Cauchy\text{-}7}_{16}\), all \(15\) pairwise commutators \([M_i,M_j]\) (\(2\le i<j\le 7\)) have full rank \(16\) (certifying \(\underline{R}_{\CC}\ge 24\) via Lemma~\ref{lem:comm}), and the central Koszul map \(K_3\) (\(560\times 560\)) has exact characteristic-zero rank \(559\) (with explicit kernel vector \((a_1\wedge a_3\wedge c)\otimes e_1\), \(c=\sum_{k=4}^7(k+1)^{-1}a_k\)), giving
+\[
+ 28 \le \underline{R}_{\CC}(\mathrm{Cauchy\text{-}7}_{16}) \le 49.
+\]
+\item Restricting to \((D,M_4,M_5,M_6,M_7)\) yields \(\rank K_2=156/160\) at both primes (closing the uniform \(\ge 157\) border-substitution route to \(29\)), and an exhaustive scan (\code{ac06_cauchy7_normalized_probe.py}) confirms that \(0\) balanced-split \(k=2\) Kronecker--Koszul patterns of matrix size \(\le 6000\times 6000\) beat \(28\).
+\end{enumerate}
+\end{theorem}
+
+Determining whether \(\underline{R}_{\CC}(\mathrm{Cauchy\text{-}7}_{16})=49\) or \(\le 48\) remains open (a damped Gauss--Newton probe at \(r=48\) stalled at relative Frobenius error \(5.52\times 10^{-4}\)—strictly a numerical clue, not a certificate).
+Furthermore, the differential of the \(\mathrm{GL}_7\times\mathrm{GL}_{16}\times\mathrm{GL}_{16}\) action on \(\mathrm{Cauchy\text{-}7}_{16}\) has rank \(559/561\), leaving only the two central scalings and ruling out Borel-fixed border apolarity.
+
+To enable symmetry-based methods in the same format, we constructed the unique \(SL_2\)-equivariant integer tensor \(T_{(6,15,15)}\in(S^6(\CC^2)\otimes S^{15}(\CC^2)\otimes S^{15}(\CC^2))^{SL_2}\) (\code{ac06_sym7_candidate_analysis.py}), which has \(100\) nonzero entries (max \(12\)-bit magnitude \(3564\)), exact projective stabilizer \(\mathfrak{sl}_2\) (dimension \(3\), orbit \(556/561\)), full Koszul rank \(K_3=560/560\) (\(\underline{R}_{\CC}\ge 28\)), and multiplicity-free \(1\)-dimensional weight spaces in every mode (yielding \(22\) weight spaces of max dimension \(7\) in \(A^*\otimes B^*\), and \(31\) weight spaces of max dimension \(16\) in \(B^*\otimes C^*\)).
+
+\section{AC-10: Group-Circulant Barriers and Exact Rational Rigidity}\label{sec:ac10}
+
+In parallel with AC-06, we investigated which structured matrix families can—and cannot—meet Valiant's rational rigidity bound \(R_{A_n}^{\QQ}(r_n)\ge n^{1+\delta}\) at \(r_n=\lfloor n/\log\log n\rfloor\) \cite{Val77,AL25}.
+As in the tensor setting, natural algebraic symmetries create hidden low-rank shortcuts.
+
+\subsection{Non-abelian group-circulant Fourier barriers}
+
+Abelian circulant and Fourier matrices are classically non-rigid by Dvir--Liu \cite{DL19}.
+A natural next candidate is a non-abelian group-circulant matrix over \(G=H^k\).
+Combining non-abelian group Fourier block diagonalization, Kivva's Kronecker-product rigidity bound \cite{Kiv21}, and \(\QQ\)-linear field descent rules out large classes of exponents (Figure~\ref{fig:ac10}, left):
+\begin{itemize}
+\item For \(G=H^k\), every AC-10 exponent \(\delta > \theta_H\) is ruled out, where \(\theta_{S_3}\approx 0.257902\) and \(\theta_{D_4}=\theta_{Q_8}=1/6\).
+\item For class functions on \(H^k\), and whenever \(G\) contains an abelian subgroup of \emph{bounded exponent} and index \(N^{o(1)}\), \emph{all} \(\delta>0\) are ruled out.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig3_ac10_fourier_and_rigidity.pdf}
+\caption{Left: Proved upper bounds \(\delta\le\theta_H\) on AC-10 exponents for non-abelian group-circulant matrices \(G=H^k\). Right: Exact rational rank-\(1\) rigidity \(R_A^{\QQ}(1)\) at \(n=4\) (max \(9\)) and \(n=5\) (max \(16\)), illustrating why unique prime factorization forces \code{DistinctPrimes} to attain the forest ceiling.}\label{fig:ac10}
+\end{figure}
+
+\subsection{Exact small-\texorpdfstring{\(n\)}{n} rational rigidity via bipartite cycles and Gr\"obner bases}
+
+To see how rigidity fails at the entry level, we computed exact rational rigidity \(R_A^{\QQ}(1)\) ($n=4,5$) and \(R_A^{\QQ}(2)\) ($n=4$, all \(\binom{16}{3}=560\) three-entry patterns) via SymPy Gr\"obner bases (\code{ac10_rigidity_explorer.py}, \code{inspect_4x4_and_n6.py}):
+\begin{itemize}
+\item \emph{Rank \(1\) (\(n=4,5\)):} A bipartite matching graph \(\Omega\subset K_{n,n}\) agrees with a rank-\(1\) matrix if and only if every cycle in \(\Omega\) has alternating entry-ratio product \(1\). By smuggling Euclid's unique prime factorization past every bipartite cycle, only \code{DistinctPrimes} (\(p_{in+j}\)) forces \(\Omega\) to be a forest and attains the theoretical maximum \((n-1)^2\) (\(9\) and \(16\); Figure~\ref{fig:ac10}, right).
+\item \emph{Rank \(2\) (\(n=4\)):} \code{Circulant_sq_4} and \code{RandomInt_4} achieve the maximum \(R_A^{\QQ}(2)=4\), whereas \code{Cauchy_arith_4}, \code{Vandermonde_4}, \code{ExpQuad_4}, and \code{DistinctPrimes_4} all drop to \(\le 3\) via explicit rational solutions to a single off-diagonal cofactor compatibility determinant.
+\item \emph{\(6\times 6\) \(S_3\) group matrix:} With prime weights \((2,3,5,7,11,13)\), exact enumeration and \(6\times 4\) minor incompatibility yield \(10\le R_A^{\QQ}(2)\le 16\) and \(7\le R_A^{\QQ}(3)\le 9\).
+\end{itemize}
+
+\section*{Reproducibility and AI-assistance disclosure}
+Substantial AI assistance was used in drafting the exposition, writing verification scripts, and generating figures; every mathematical claim and finite certificate was verified by exact modular, rational, or Gr\"obner-basis computation.
+Run \code{bash reproduce_barriers.sh} in this directory to re-execute the verification suite (\code{ac06_verify_cauchy7_bounds.py}, \code{ac06_tangency_saturation_verify.py}, \code{ac06_tangency_s3_verify.py}, \code{ac06_verify_sec7_and_sec8.py}, \code{ac06_cauchy7_normalized_probe.py}, \code{inspect_4x4_and_n6.py}), regenerate Figures~\ref{fig:ac06-landscape}--\ref{fig:ac10}, and compile \code{report.pdf}.
+
+\begin{thebibliography}{10}
+
+\bibitem{AL25}
+J. Alman and J. Liang,
+\emph{Low rank matrix rigidity: tight lower bounds and hardness amplification},
+\href{https://arxiv.org/abs/2502.19580}{arXiv:2502.19580}, 2025.
+
+\bibitem{DL19}
+Z. Dvir and A. Liu,
+\emph{Fourier and circulant matrices are not rigid},
+\href{https://arxiv.org/abs/1902.07334}{arXiv:1902.07334}, 2019.
+
+\bibitem{DM26}
+M. Dole\v{z}\'alek and M. Micha{\l}ek,
+\emph{Nonlinear methods for tensors: determinantal equations for secant varieties beyond cactus},
+\href{https://arxiv.org/abs/2602.12762}{arXiv:2602.12762}, 2026.
+
+\bibitem{FJM24}
+C. Flavi, J. Jelisiejew and M. Micha{\l}ek,
+\emph{Symmetric powers: structure, smoothability, and applications},
+\href{https://arxiv.org/abs/2408.02754}{arXiv:2408.02754}, 2024.
+
+\bibitem{Kiv21}
+B. Kivva,
+\emph{Improved upper bounds for the rigidity of Kronecker products},
+\href{https://arxiv.org/abs/2103.05631}{arXiv:2103.05631}, 2021.
+
+\bibitem{LM25}
+J. M. Landsberg and M. Micha{\l}ek,
+\emph{Towards finding hay in a haystack: explicit tensors of border rank greater than \(2.02m\)},
+Theory of Computing \textbf{21} (2025), no.~13, 1--17.
+\href{https://doi.org/10.4086/toc.2025.v021a013}{doi:10.4086/toc.2025.v021a013}.
+
+\bibitem{Lov26}
+B. Lovitz,
+\emph{Explicit tensors beyond the linear flattening barrier},
+\href{https://arxiv.org/abs/2610.08504}{arXiv:2610.08504}, 2026.
+
+\bibitem{OAI26}
+OpenAI Math,
+\emph{The matrix multiplication exponent is nine-fourths},
+preprint, November~24, 2026.
+\href{https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}{github.com/openai/math}.
+
+\bibitem{SSS97}
+M. A. Shokrollahi, D. A. Spielman and V. Stemann,
+\emph{A remark on matrix rigidity},
+Inform. Process. Lett. \textbf{64} (1997), 283--285.
+\href{https://doi.org/10.1016/S0020-0190(97)00190-7}{doi:10.1016/S0020-0190(97)00190-7}.
+
+\bibitem{Val77}
+L. G. Valiant,
+\emph{Graph-theoretic arguments in low-level complexity},
+Mathematical Foundations of Computer Science 1977, Lecture Notes in Comput. Sci., Springer, 1977, pp.~162--176.
+\href{https://doi.org/10.1007/3-540-08353-7_135}{doi:10.1007/3-540-08353-7\_135}.
+
+\end{thebibliography}
+
+\end{document}

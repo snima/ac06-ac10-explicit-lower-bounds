@@ -1,0 +1,17 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Python / C++ build artifacts
+__pycache__/
+*.pyc
+*.so
+*.o
+scripts/ac06_degree15_contraction.so

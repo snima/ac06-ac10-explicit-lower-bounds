@@ -1,0 +1,442 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+
+\title[Initial-degree bounds for Segre secant ideals]
+{An Initial-Degree Bound of Seventeen for the Ninth Secant Ideal of the \(5\times5\times5\) Segre}
+\author{Nima Sahraneshinsamani}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\vv}{\mathbb C}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\pairing}[2]{\langle #1,#2\rangle}
+
+\begin{document}
+
+\begin{abstract}
+Let \(X=\operatorname{Seg}(\mathbb P^4\times\mathbb P^4\times\mathbb P^4)\) be the three-factor Segre variety of \(5\times 5\times 5\) tensors.
+We prove that the ideal of its ninth secant variety \(\sigma_9\) contains no nonzero homogeneous polynomial of degree at most \(16\), and that the ideal of \(\sigma_8\) vanishes through degree \(13\).
+Rather than searching directly inside astronomical polynomial spaces, we polarize candidate equations into diagonal \(S_d\)-invariants of triples of Specht modules and track their compatibility with independent symmetrization of a repeated pair.
+This reduces a full symmetric-group Reynolds average to three double-coset orbits and a small modular Gram matrix.
+The proof unfolds in three stages: a base ladder reaching \(I_{\le 14}(\sigma_9)=0\) (largest Gram matrix \(8\times 8\)), an odd-degree triple-vanishing ladder proving \(I_{13}(\sigma_8)=I_{15}(\sigma_9)=0\) (\(38\) invertible matrices at degree \(11\), largest \(25\times 25\)), and an even-degree ladder proving \(I_{16}(\sigma_9)=0\) via \(147\) invertible degree-\(12\) Gram matrices (largest \(59\times 59\)) computed directly from degree-\(10\) sources without ever allocating dense degree-\(12\) tensors of up to \(1.28\text{ TiB}\).
+The same transposition-score mechanism yields an explicit asymptotic initial-degree bound for general \(n\times n\times n\) Segre secants.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+How complicated must a polynomial be before it can tell a high-rank tensor apart from a low-rank one?
+Let \(V=A\otimes B\otimes C\) be a three-factor tensor space over \(\vv\), and let \(X\subseteq\mathbb P V\) be the Segre variety of rank-one tensors.
+The affine cone of the \(r\)-th secant variety, denoted \(\sigma_r\), is the Zariski closure of sums of \(r\) pure tensors; membership in \(\sigma_r\) is equivalent to having complex border rank at most \(r\).
+Its homogeneous ideal \(I(\sigma_r)=\bigoplus_{d\ge 0} I_d(\sigma_r)\subset \Sym(V^*)\) governs every polynomial obstruction to border rank \(r\).
+
+For the \(5\times 5\times 5\) format (\(\dim A=\dim B=\dim C=5\)), the ambient space has dimension \(125\), while \(\sigma_9\) has affine dimension at most \(9(5+5+5-2)=117\).
+Thus \(\sigma_9\) is a proper subvariety of codimension at least \(8\), and nonzero equations in \(I(\sigma_9)\) certainly exist.
+Yet finding the \emph{initial degree}—the smallest \(d\) for which \(I_d(\sigma_9)\neq 0\)—is surprisingly subtle: \(\sigma_9\) hides behind a wall of silence well past the classical flattening degrees.
+
+\begin{theorem}\label{thm:main}
+For \(V=\vv^5\otimes\vv^5\otimes\vv^5\), the homogeneous parts of the seventh, eighth, and ninth secant ideals satisfy
+\[
+I_d(\sigma_7)=0\quad(d\le10),\qquad
+I_d(\sigma_8)=0\quad(d\le13),\qquad
+I_d(\sigma_9)=0\quad(d\le16).
+\]
+In particular, the initial degree of \(I(\sigma_9)\) is at least \(17\).
+\end{theorem}
+
+Direct interpolation in \(\Sym^{16}(\vv^{125})\) is out of the question: the ambient space has dimension \(\binom{140}{16}>10^{20}\).
+Classical prolongation and representation-theoretic methods \cite{SS,LM,KM,GHL} organize \(I_d(\sigma_r)\) into irreducible \(\mathrm{GL}(A)\times\mathrm{GL}(B)\times\mathrm{GL}(C)\)-modules, but even individual multiplicity spaces grow rapidly with \(d\).
+Our strategy is to keep only a \emph{necessary} compatibility condition—how an equation responds when two of its polarized slots receive the same rank-one tensor—and turn that condition into a tiny Gram-matrix invertibility test over a finite prime field.
+Whether \(I_{17}(\sigma_9)\) is nonzero, and whether explicit \(5\times 5\times 5\) candidates of border rank at least \(9\) actually reach border rank \(10\), remains open.
+Figure~\ref{fig:staircase} summarizes the proved vanishing staircase alongside our asymptotic bound for \(n\times n\times n\) tensors.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig2_3d_secant_vanishing_staircase.pdf}
+\caption{Left: Proved vanishing degrees \(I_d(\sigma_r)=0\) for \(\operatorname{Seg}(\mathbb P^4\times\mathbb P^4\times\mathbb P^4)\) and the open degree-\(17\) frontier at \(r=9\). Right: The asymptotic zero-score threshold \(d_0-1=\lfloor n(3n+1)/(n+3)\rfloor\) (Corollary~\ref{cor:square}) compared with the linear flattening ceiling \(2n-1\) and generic border rank \(\lceil n^3/(3n-2)\rceil\).}\label{fig:staircase}
+\end{figure}
+
+\medskip
+\noindent\emph{Road map.}
+Section~\ref{sec:score} translates vanishing on \(\sigma_r\) into diagonal invariants of Specht modules and introduces the transposition score, a single linear functional that immediately rules out most partition triples.
+Section~\ref{sec:compat} derives the three-double-coset Gram criterion for repeated-pair compatibility.
+Sections~\ref{sec:stage1}, \ref{sec:stage2}, and~\ref{sec:stage3} carry out the three modular certification stages up to degrees \(14\), \(15\), and \(16\), respectively, and Section~\ref{sec:square} records the resulting asymptotic bound for square \(n\times n\times n\) formats.
+
+\section{Polarization, repeated pairs, and the transposition score}\label{sec:score}
+
+To avoid working with dense polynomials in \(125\) variables, we first move from homogeneous forms to multilinear polar forms and decompose them by symmetry.
+This section sets up the pair and triple symmetrizers and shows how their sum acts as a scalar—the transposition score—on every irreducible symmetry sector.
+
+\subsection{Polar forms and pair symmetrizers}
+
+Polarization identifies a homogeneous form \(F\in\Sym^d V^*\) with a multilinear vector \(v\) in the space of diagonal \(S_d\)-invariants
+\[
+ \left((A^*)^{\otimes d}\otimes(B^*)^{\otimes d}\otimes(C^*)^{\otimes d}\right)^{\Delta S_d}.
+\]
+Because pure powers span symmetric powers in characteristic zero, a form \(F\) lies in \(I_d(\sigma_r)\) if and only if its polar form \(v\) vanishes whenever its \(d\) input slots contain at most \(r\) distinct pure tensors (obtained by polarizing \(F(\sum_{i=1}^r t_i p_i)=0\)).
+
+For any pair of slots \(e=\{i,j\}\subset\{1,\dots,d\}\), let \(P_e\) be the product of the three independent symmetrizers on slots \(i\) and \(j\) in modes \(A^*\), \(B^*\), and \(C^*\).
+Similarly, for any triple \(U\subset\{1,\dots,d\}\), let \(P_U\) symmetrize the three slots independently in each mode.
+Concretely, \(P_e v = 0\) means that \(v\) vanishes whenever slots \(i\) and \(j\) are fed the same rank-one tensor, and \(P_U v = 0\) expresses the analogous vanishing on a repeated triple.
+
+\subsection{The transposition score as a geometric hyperplane}
+
+By Schur--Weyl duality, the space of polar forms splits into diagonal invariants \(E^{\Delta S_d}\) of triples of Specht modules \(E=[\lambda]\otimes[\mu]\otimes[\nu]\), where \(\lambda,\mu,\nu\vdash d\) each have at most \(\dim A,\dim B,\dim C\) rows.
+Equip each Specht module with its \(S_d\)-invariant positive-definite inner product.
+Let \(A_e,B_e,C_e\) denote the transposition \(e\) acting on the first, second, and third factors.
+Since \(v\in E^{\Delta S_d}\) is fixed by the diagonal action \(A_e B_e C_e\), one of the four group elements comes for free, and the pair projector simplifies to
+\[
+ P_e v = \tfrac14(I + A_e + B_e + C_e)v.
+\]
+Summing over all \(\binom{d}{2}\) pairs defines the nonnegative self-adjoint operator \(L=\sum_e P_e\).
+Because the sum of all transpositions in \(\vv[S_d]\) is central and acts on \([\lambda]\) by its \emph{content sum} \(c(\lambda)=\sum_{(i,j)\in\lambda}(j-i)\), the operator \(L\) acts on \(E^{\Delta S_d}\) by the scalar \emph{transposition score}
+\[
+ s_d(\lambda,\mu,\nu) = \frac14\left(\binom{d}{2} + c(\lambda) + c(\mu) + c(\nu)\right).
+\]
+As a sum of orthogonal projections, \(L\) vanishes on \(E^{\Delta S_d}\) if and only if every \(P_e v=0\), which characterizes \(I_d(\sigma_{d-1})\).
+Thus \(I_d(\sigma_{d-1})\) is precisely the direct sum of all \emph{zero-score} triples (\(s_d=0\)), each with its full Kronecker multiplicity.
+In content-sum coordinates \((c(\lambda),c(\mu),c(\nu))\), any upper bound on \(s_d\) slices the finite lattice of Specht triples by a single hyperplane, as illustrated in Figure~\ref{fig:landscape}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig1_3d_partition_landscape.pdf}
+\caption{Three-dimensional geometry of Specht content sums \((c(\lambda),c(\mu),c(\nu))\) for \(5\times 5\times 5\) at degrees \(d=6\) and \(d=8\), showing how the zero-score plane \(s_6=0\) (left) and the half-degree cutoff \(s_8\le 4\) of Lemma~\ref{lem:score} (right) isolate only a handful of admissible triples.}\label{fig:landscape}
+\end{figure}
+
+When we drop the rank by one—moving from \(\sigma_{d-1}\) to \(\sigma_{d-2}\)—a pigeonhole argument forces every list of \(d\) inputs with at most \(d-2\) distinct tensors to contain either a repeated triple or two disjoint repeated pairs.
+This simple combinatorial observation bounds the score sharply from above.
+
+\begin{lemma}\label{lem:score}
+If \(I_d(\sigma_{d-2})\) contains a nonzero vector in \(E^{\Delta S_d}\), then \(s_d(\lambda,\mu,\nu)\le d/2\).
+\end{lemma}
+
+\begin{proof}
+Let \(v\in I_d(\sigma_{d-2})\cap E^{\Delta S_d}\) be nonzero.
+Then \(P_U v=0\) for every triple \(U\), and \(P_e P_f v=0\) for every disjoint pair \(e\cap f=\varnothing\).
+For a triple \(U\), write \(L_U=\sum_{e\subset U} P_e\).
+On local diagonal \(S_3\)-invariants, \(L_U\) is \(\frac14(3I+\Sigma_A+\Sigma_B+\Sigma_C)\), where each single-mode transposition sum \(\Sigma\) has eigenvalues \(3,0,-3\) on the trivial, standard, and sign representations of \(S_3\).
+A triple of \(S_3\)-representations with two trivial modes admits a nonzero diagonal invariant only when the third mode is also trivial—precisely the image of \(P_U\).
+On the orthogonal complement \(\ker P_U\), we therefore have \(0\le L_U\le 3/2\), and hence
+\[
+ \pairing{v}{(L_U^2 - L_U)v} \le \tfrac12 \pairing{v}{L_U v}.
+\]
+Expanding \(\pairing{v}{L^2 v}=s_d^2\|v\|^2\) into equal pairs, overlapping pairs (each ordered overlapping pair determines a unique triple \(U\), and each pair lies in \(d-2\) triples), and disjoint pairs (which vanish) gives
+\[
+ s_d^2\|v\|^2
+ = s_d\|v\|^2 + \sum_U \pairing{v}{(L_U^2 - L_U)v}
+ \le s_d\|v\|^2 + \frac{d-2}{2}s_d\|v\|^2
+ = \frac{d}{2}\,s_d\|v\|^2.\qedhere
+\]
+\end{proof}
+
+\section{Compatibility with a repeated pair}\label{sec:compat}
+
+Lemma~\ref{lem:score} trims the search space down to a small set of partition triples, but to certify vanishing we need a way to connect degree \(d\) to degree \(d-2\).
+In this section we show that projecting onto a single repeated pair drops both the degree and the secant rank, and that the condition of coming from a diagonal \(S_d\)-invariant collapses to a compact Gram matrix.
+
+\subsection{Descending two degrees at a time}
+
+Fix the last pair of slots \(e=\{d-1,d\}\).
+If \(F\in I_d(\sigma_r)\) and \(x\in\sigma_{r-1}\), then \(x+tp\in\sigma_r\) for every pure tensor \(p\) and scalar \(t\), so \(F(x+tp)=0\) identically in \(t\).
+Extracting the coefficient of \(t^2\) shows that the second directional derivative \(D_p^2 F\) vanishes on \(\sigma_{r-1}\).
+In polarized terms, if \(v\in I_d(\sigma_r)\), then \(w=P_e v\) has its first \(d-2\) slots in \(I_{d-2}(\sigma_{r-1})\).
+
+On a Specht triple \(E=[\lambda]\otimes[\mu]\otimes[\nu]\), restricting from \(S_d\) to \(S_{d-2}\times S_2\) and symmetrizing the last pair selects, in each mode independently, the subrepresentations \([\lambda']\) obtained from \(\lambda\) by removing a \emph{horizontal two-strip} (two boxes in different columns), each with multiplicity one.
+Let \(W\subseteq E\) denote the span of all lower-degree equations in \(I_{d-2}(\sigma_{r-1})\) embedded into \(E\) via these horizontal two-strip inclusions.
+Any known upper space containing \(I_{d-2}(\sigma_{r-1})\) yields a valid ambient span \(W\).
+
+Now let \(R=\frac{1}{d!}\sum_{\pi\in S_d}\pi\) be the diagonal Reynolds projector onto \(E^{\Delta S_d}\), and set \(N=\binom{d}{2}\).
+Averaging \(P_e\) over its \(S_d\)-conjugates recovers \(L/N\), so any \(v\in E^{\Delta S_d}\) and its projection \(w=P_e v\) satisfy
+\[
+ R w = \frac{s_d}{N} v, \qquad P_e R w = \frac{s_d}{N} w.
+\]
+Whenever \(s_d\neq 0\), the map \(P_e\) is injective on \(E^{\Delta S_d}\): no nonzero equation can hide in \(\ker P_e\).
+In particular, if no lower-degree equations exist at all, higher degrees collapse immediately.
+
+\begin{lemma}\label{lem:propagation}
+If \(I_{d-2}(\sigma_{r-1})=0\) and \(I_d(\sigma_{d-1})=0\), then \(I_d(\sigma_r)=0\).
+\end{lemma}
+
+\begin{proof}
+For any \(v\in I_d(\sigma_r)\), the vanishing \(I_{d-2}(\sigma_{r-1})=0\) forces \(P_e v=0\) for every pair \(e\), so \(v\in I_d(\sigma_{d-1})=0\).
+\end{proof}
+
+\subsection{Three double cosets and the Gram criterion}
+
+When \(W\neq 0\), testing whether a combination \(w=\sum_{j=1}^\ell a_j w_j\in W\) satisfies \(P_e(NR - s_d I)w=0\) looks daunting at first glance because \(R\) averages over all \(d!\) permutations.
+Yet every vector in \(W\) is already invariant under the diagonal stabilizer \(S_{d-2}\times S_2\) of the last pair \(e=\{d-1,d\}\).
+Under this stabilizer, the \(N=\binom{d}{2}\) pairs in \(\{1,\dots,d\}\) fall into just \emph{three} orbits, distinguished by how many elements they share with \(e\):
+\begin{itemize}
+\item intersection size \(2\) (\(1\) pair): the identity representative \(e\);
+\item intersection size \(1\) (\(2(d-2)\) pairs): represented by \(g_1=(d-2,d-1)\);
+\item intersection size \(0\) (\(\binom{d-2}{2}\) pairs): represented by \(g_0=(d-3,d-1)(d-2,d)\).
+\end{itemize}
+Replacing the Reynolds sum by these three orbit representatives turns the entire compatibility test into an \(\ell\times \ell\) linear system.
+
+\begin{proposition}\label{prop:matrix}
+Let \(w_1,\ldots,w_\ell\) span \(W\subseteq E\), and let \(g_1=(d-2,d-1)\) and \(g_0=(d-3,d-1)(d-2,d)\) act diagonally.
+If \(v\in I_d(\sigma_r)\cap E^{\Delta S_d}\) has repeated-pair projection \(P_e v=\sum_{j=1}^\ell a_j w_j\), then \(Ga=0\), where
+\[
+ G_{ij}
+ = (1-s_d)\pairing{w_i}{w_j}
+ + 2(d-2)\pairing{w_i}{g_1 w_j}
+ + \binom{d-2}{2}\pairing{w_i}{g_0 w_j}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since each \(w_j\) is fixed by \(\Delta(S_{d-2}\times S_2)\), the matrix elements of \(NR-s_d I\) on \(W\) decompose over the three orbits of sizes \(1\), \(2(d-2)\), and \(\binom{d-2}{2}\), giving \(G_{ij}=\pairing{w_i}{(NR-s_d I)w_j}\).
+Because \(P_e\) is self-adjoint and fixes every \(w_i\), the identity \(P_e(NR-s_d I)w=0\) yields \(\pairing{w_i}{(NR-s_d I)w}=0\) for all \(i\), i.e., \(Ga=0\).
+\end{proof}
+
+Notice what Proposition~\ref{prop:matrix} accomplishes: to rule out equations in a sector \(E\), we do not need to prove anything about the full ambient space \(\Sym^d V^*\)—we only need to check that a single \(\ell\times\ell\) matrix \(G\) is invertible.
+
+\section{Stage 1: Vanishing through degree fourteen}\label{sec:stage1}
+
+We now apply Proposition~\ref{prop:matrix} to \(5\times 5\times 5\) tensors.
+Because all polarization equations and Specht representations are defined over \(\QQ\), we can work in Young's rational seminormal basis and reduce modulo a prime \(p\in\{65521,32749\}\) where every required denominator is a unit.
+
+\subsection{Modular seminormal arithmetic and characteristic-zero transfer}
+
+In the seminormal basis indexed by standard Young tableaux, an adjacent transposition \((i,i+1)\) acts on \(e_T\) by
+\[
+ a\,e_T + (1+a)\,e_{T'}, \qquad a = \frac{1}{c_T(i+1)-c_T(i)},
+\]
+where \(T'\) swaps \(i\) and \(i+1\) (omitted if nonstandard).
+The invariant inner product is diagonal with weights \(h_T\), normalized to \(1\) at a base tableau and updated by \(h_{T'}=h_T(1-a)/(1+a)\).
+For every degree \(d\le 16\) considered in this paper, all axial distances \(|c_T(i+1)-c_T(i)|\), group-averaging factors \(d\), and nonzero score scalars \(s_d/\binom{d}{2}\) are units in \(\ZZ_{(p)}\) at both \(p=65521\) and \(p=32749\).
+
+Why does modular invertibility prove vanishing over \(\vv\)?
+Any nonzero complex solution in \(I_d(\sigma_r)\) implies a nonzero rational solution \(v\), which can be scaled into \(\ZZ_{(p)}\) so that its reduction \(\bar v\bmod p\) is nonzero.
+Whenever \(s_d\neq 0\), the identity \(R P_e v = (s_d/N)v\) ensures that \(\bar w = P_e \bar v\not\equiv 0\pmod p\).
+Moreover, lifting a tableau to its first standard extension and symmetrizing the last pair has a unit pivot on each degree-\((d-2)\) prefix, so the expansion of any \(\ZZ_{(p)}\)-integral vector in \(W\) remains integral in the lifted basis.
+By induction, the mod-\(p\) spans constructed by the verifier contain the reductions of all actual rational equations.
+If every Gram matrix \(G\) at a given degree is invertible modulo \(p\), then \(\bar a=0\), hence \(\bar w=0\) and \(\bar v=0\)—a contradiction.
+
+\subsection{The degree-six to degree-ten certificate}
+
+Running this modular ladder from degree \(6\) to degree \(10\) immediately closes \(I_{10}(\sigma_7)\), \(I_{12}(\sigma_8)\), and \(I_{14}(\sigma_9)\):
+
+\begin{itemize}
+\item \emph{Degree \(6\) (\(I_6(\sigma_5)\)).} Character enumeration finds exactly two zero-score triples with nonzero Kronecker multiplicity (each multiplicity one):
+\[
+ \bigl((4,1,1),(2,1,1,1,1),(2,1,1,1,1)\bigr),\qquad
+ \bigl((3,1,1,1),(3,1,1,1),(2,1,1,1,1)\bigr).
+\]
+Diagonal Reynolds averaging of a single coordinate vector spans each line with a unit pivot modulo \(p\).
+\item \emph{Degree \(8\) (\(I_8(\sigma_6)\)).} Taking horizontal two-strip extensions of the degree-\(6\) lines (and their mode permutations) subject to the Lemma~\ref{lem:score} cutoff \(s_8\le 4\) produces \(7\) unordered cases.
+As shown in Table~\ref{tab:counts}, four cases have a one-dimensional Gram kernel and three have trivial kernel.
+Their Reynolds images span an upper space for \(I_8(\sigma_6)\) supported on ordered triples from \(\{(4,1,1,1,1),(3,2,1,1,1)\}\).
+\item \emph{Degree \(10\) (\(I_{10}(\sigma_7)\)).} Lifting this upper space yields \(35\) unordered cases with positive Kronecker multiplicity, and \emph{all \(35\) Gram matrices are invertible} modulo both \(65521\) and \(32749\) (largest order \(8\times 8\)).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Stage~1 modular Gram-matrix counts at \(p=65521\) and \(p=32749\).}\label{tab:counts}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Degree & Matrix order and nullity & Unordered cases\\
+\midrule
+8 & \(2,\,0\) & 2\\
+8 & \(3,\,0\) & 1\\
+8 & \(3,\,1\) & 4\\
+\midrule
+10 & \(1,\,0\) & 10\\
+10 & \(2,\,0\) & 12\\
+10 & \(4,\,0\) & 9\\
+10 & \(8,\,0\) & 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Character enumeration also confirms \(I_d(\sigma_{d-1})=0\) for \(d\in\{8,10,12,14\}\).
+Hence \(I_{10}(\sigma_7)=0\), and two applications of Lemma~\ref{lem:propagation} yield \(I_{12}(\sigma_8)=I_{14}(\sigma_9)=0\) (and, multiplying by linear forms, vanishing at all lower degrees).
+
+\section{Stage 2: Triple-vanishing subspaces and degree fifteen}\label{sec:stage2}
+
+Stage~1 stops at degree \(14\) because the even-degree chain \(6\to 8\to 10\) never visits odd degrees.
+To reach degree \(15\) (and prepare the ground for degree \(16\)), we exploit a structural bonus that Stage~1 just handed us for free: since \(I_{10}(\sigma_7)=0\) and \(I_{12}(\sigma_8)=0\), the third directional derivative of any form in \(I_{13}(\sigma_8)\) or \(I_{15}(\sigma_9)\) must vanish identically.
+
+\subsection{The triple-vanishing subspace \texorpdfstring{\(Z_{d,r}\)}{Z\_\{d,r\}} and lifted score cutoff}
+
+Define \(Z_{d,r}\subseteq I_d(\sigma_r)\) to be the subspace of polar forms annihilated by \(P_U\) for every triple of slots \(U\) (a single triple suffices by \(\Delta S_d\)-invariance).
+Because \(P_e\) commutes with any triple projector on the remaining \(d-2\) slots, repeated-pair descent preserves this subspace:
+\[
+ v\in Z_{d,r} \implies P_e v \text{ has its first } d-2 \text{ slots in } Z_{d-2,r-1}.
+\]
+Even better, the proof of Lemma~\ref{lem:score} generalizes directly when disjoint pairs no longer vanish, provided we know an upper bound on the score at degree \(d-2\).
+
+\begin{lemma}\label{lem:score-lift}
+Fix a positive-score triple in degree \(d\), and let \(b\) be an upper bound on the degree-\((d-2)\) score among all lower triples that can occur in \(P_e v\) for \(v\in Z_{d,r}\).
+Then \(s_d \le d/2 + b\).
+\end{lemma}
+
+\begin{proof}
+Expand \(\pairing{v}{L^2 v}=s_d^2\|v\|^2\) into equal, overlapping, and disjoint pairs.
+As in Lemma~\ref{lem:score}, equal and overlapping pairs contribute at most \(s_d\|v\|^2 + \frac{d-2}{2}s_d\|v\|^2 = \frac{d}{2}s_d\|v\|^2\) because \(P_U v=0\).
+For disjoint pairs, commutation gives
+\[
+ \sum_e \Bigl\langle P_e v,\Bigl(\sum_{f\cap e=\varnothing}P_f\Bigr)P_e v\Bigr\rangle
+ \le b\sum_e \|P_e v\|^2 = b\,s_d\|v\|^2.
+\]
+Combining all three contributions yields \(s_d^2\le (d/2+b)s_d\).
+\end{proof}
+
+\subsection{The odd ladder: \texorpdfstring{\(Z_{5,4}\to Z_{11,7}=0\)}{Z\_\{5,4\} to Z\_\{11,7\}=0}}
+
+The odd ladder begins at \(Z_{5,4}=I_5(\sigma_4)\) (five zero-score triples, each of multiplicity one) and lifts through degrees \(7\) and \(9\), enforcing both the triple test \(P_U v=0\) and the disjoint-pair collision tests forced by the pigeonhole principle (two disjoint pairs at \(d=7\), three at \(d=9\)).
+As summarized in Table~\ref{tab:zcounts} and Figure~\ref{fig:pipeline}, the upper space expands briefly to \(19\) triples at degree \(7\), contracts to \(10\) triples at degree \(9\), and collapses completely at degree \(11\): all \(38\) degree-\(11\) Gram matrices are invertible modulo both \(65521\) and \(32749\) (their orders are \(1^{(12)}, 2^{(9)}, 3^{(3)}, 4^{(3)}, 5^{(1)}, 6^{(1)}, 7^{(1)}, 8^{(4)}, 12^{(1)}, 20^{(1)}, 21^{(1)}, 25^{(1)}\)).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Stage~2 (odd) and Stage~3 (even) \(Z\)-space reduction counts.}\label{tab:zcounts}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Ladder (modulus) & \(d\) & Target & Cases & Retained (dim)\\
+\midrule
+Odd (\(p\in\{65521,32749\}\)) & 5 & \(Z_{5,4}\) & --- & 5 (5)\\
+ & 7 & \(Z_{7,5}\) & 35 & 19 (19)\\
+ & 9 & \(Z_{9,6}\) & 66 & 10 (10)\\
+ & 11 & \(Z_{11,7}\) & 38 & 0 (0)\\
+\midrule
+Even (\(p=65521\)) & 4 & \(Z_{4,3}\) & --- & 4 (4)\\
+ & 6 & \(Z_{6,4}\) & 35 & 31 (32)\\
+ & 8 & \(Z_{8,5}\) & 183 & 67 (101)\\
+ & 10 & \(Z_{10,6}\) & 298 & 31 (40)\\
+ & 12 & \(Z_{12,7}\) & 147 & 0 (0)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since degrees \(11,13,15\) have no positive-multiplicity zero-score triples, repeated-pair projection forces \(Z_{11,7}=Z_{13,8}=Z_{15,9}=0\).
+Because \(I_{10}(\sigma_7)=I_{12}(\sigma_8)=0\) already enforces \(P_U v=0\) on \(I_{13}(\sigma_8)\) and \(I_{15}(\sigma_9)\), we conclude that \(I_{13}(\sigma_8)=0\) and \(I_{15}(\sigma_9)=0\).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig3_reduction_pipeline.pdf}
+\caption{Overview of the Stage~2 and Stage~3 reduction pipeline: vanishing of \(I_{12}(\sigma_8)\) and \(I_{13}(\sigma_8)\) forces \(I_d(\sigma_9)=Z_{d,9}\) for \(d=15,16\), and repeated-pair descent reduces both degrees to finite sets of invertible modular Gram matrices.}\label{fig:pipeline}
+\end{figure}
+
+\section{Stage 3: Dense-free Gram matrices and degree sixteen}\label{sec:stage3}
+
+With \(I_{13}(\sigma_8)=0\) in hand from Stage~2, the door to degree \(16\) swings open: the third directional derivative of any \(F\in I_{16}(\sigma_9)\) lies in \(I_{13}(\sigma_8)=0\), which forces \(I_{16}(\sigma_9)=Z_{16,9}\).
+All that remains is to run the even-degree \(Z\)-space ladder starting from \(Z_{4,3}=I_4(\sigma_3)\).
+
+\subsection{The memory cliff at degree twelve}
+
+Starting from the four zero-score triples of \(Z_{4,3}\), the even ladder enforces the triple test \(P_U v=0\) together with \((d/2-1)\) disjoint-pair collision tests (two pairs at \(d=6\), three at \(d=8\), four at \(d=10\)).
+Modulo \(p=65521\), the upper space climbs to \(67\) triples (total dimension \(101\)) at degree \(8\), and then drops sharply to \(31\) triples (total dimension \(40\)) at degree \(10\) across all \(298\) branched cases (Table~\ref{tab:zcounts} and Figure~\ref{fig:collapse}, left).
+
+At degree \(12\), these \(40\) degree-\(10\) source vectors branch into \(147\) positive-score cases.
+Here a naive implementation hits a brick wall: the largest degree-\(12\) triple,
+\[
+ \bigl((5,3,2,1,1),\,(5,3,2,1,1),\,(4,3,2,2,1)\bigr),
+\]
+has \(342{,}399{,}750{,}000\) standard-tableau coordinates.
+Allocating even a single dense \texttt{int32} vector in this block would demand \(1{,}275.54\text{ GiB}\) of memory—an amount better suited to a small data center than a mathematician's laptop.
+
+\subsection{Contracting without materializing}
+
+Fortunately, Proposition~\ref{prop:matrix} never asks to \emph{see} a dense degree-\(12\) vector—it only asks for inner products \(\pairing{L_i u}{g\, L_j v}\) between lifted degree-\(10\) vectors \(u,v\), where \(g\in\{I,g_1,g_0\}\).
+Because both the horizontal-strip inclusions \(L_i\) and the diagonal permutations \(g\) factor across the three modes, the operator \(L_i^T H g L_j\) factors as a Kronecker product of three sparse single-mode matrices acting directly on the degree-\(10\) coordinates.
+We can therefore assemble every entry of the \(\ell\times\ell\) Gram matrix \(G\) in compiled C++ without ever allocating a degree-\(12\) array.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig4_zspace_collapse_and_gram_orders.pdf}
+\caption{Left: Rise and collapse of the \(Z_{d,r}\) upper spaces across both the even and odd ladders. Right: Exact order distribution of all \(147\) degree-\(12\) Gram matrices (largest \(59\times 59\), roughly \(28\text{ KB}\)), all invertible modulo \(65521\), contrasted with the avoided \(1{,}275.54\text{ GiB}\) dense degree-\(12\) array.}\label{fig:collapse}
+\end{figure}
+
+Running this dense-free Gram test across all \(147\) positive-score blocks at \(p=65521\) yields an unambiguous outcome: \emph{every single one of the \(147\) Gram matrices has full rank and zero kernel} (Figure~\ref{fig:collapse}, right; the orders range from \(1\times 1\) up to \(59\times 59\)).
+Let us verify that no hidden denominator spoils the transfer to characteristic zero:
+\begin{enumerate}
+\item Every Specht seminormal axial distance (\(\le 15\)), group-average divisor (\(\le 16\)), and pair count \(\binom{d}{2}\le 120\) is a unit modulo \(65521\).
+\item Across all triples of partitions of \(d\le 16\) with at most \(5\) rows, every positive transposition score satisfies \(0 < s_d \le 120 < 65521\), so \(s_d/\binom{d}{2}\) is a unit in \(\ZZ_{(65521)}\).
+\item All degree-\(4\) and degree-\(6\) zero-score generators have unit pivots modulo \(65521\), and character enumeration confirms that degrees \(8,10,12,14,16\) have zero positive-multiplicity zero-score triples.
+\end{enumerate}
+Consequently, \(Z_{12,7}=0\) over \(\QQ\) and \(\vv\).
+Two applications of repeated-pair projection yield \(Z_{14,8}=0\) and \(I_{16}(\sigma_9)=Z_{16,9}=0\), completing the proof of Theorem~\ref{thm:main}.
+
+\begin{remark}[The seventeenth degree]
+Having survived sixteen degrees without admitting a single nonzero equation, \(\sigma_9(\operatorname{Seg}(\mathbb P^4\times\mathbb P^4\times\mathbb P^4))\) now faces degree \(17\) as its first open frontier.
+Notice that \(I_{14}(\sigma_8)\) is not ruled out by Theorem~\ref{thm:main} (indeed \(\dim \sigma_8 \le 104 < 125\)), so at degree \(17\) the third-derivative reduction \(I_{17}(\sigma_9)\to I_{14}(\sigma_8)\) no longer forces \(P_U v=0\) automatically.
+Determining whether \(I_{17}(\sigma_9)\) is nonzero therefore requires either ruling out \(I_{14}(\sigma_8)\) first or working outside \(Z_{17,9}\).
+\end{remark}
+
+\section{An asymptotic initial-degree bound for square formats}\label{sec:square}
+
+Although Theorem~\ref{thm:main} focuses on \(5\times 5\times 5\), the transposition score itself scales effortlessly to arbitrary \(n\times n\times n\) tensors.
+Padding each partition with zeros to \(n\) rows and applying Cauchy--Schwarz yields a clean closed-form lower bound on the initial degree of \(\sigma_r\).
+
+\begin{corollary}\label{cor:square}
+In the square format \(n\times n\times n\), let \(d_0=1+\lfloor n(3n+1)/(n+3)\rfloor\).
+For every \(r\ge d_0-1\), we have \(I_d(\sigma_r)=0\) for all \(d\le 2r - d_0 + 2\).
+\end{corollary}
+
+\begin{proof}
+Write \(\lambda=(\lambda_1\ge\dots\ge\lambda_n\ge 0)\) for a partition of \(d\) with at most \(n\) rows.
+By monotonicity of \(\lambda_i\) and Cauchy--Schwarz,
+\[
+ c(\lambda)
+ = \tfrac12\sum_{i=1}^n \lambda_i(\lambda_i-1) - \sum_{i=1}^n (i-1)\lambda_i
+ \ge \frac{d}{2}\left(\frac{d}{n}-n\right).
+\]
+Substituting this bound into \(s_d(\lambda,\mu,\nu)=\frac14(\binom{d}{2}+c(\lambda)+c(\mu)+c(\nu))\) gives \(s_d>0\) whenever \(d > n(3n+1)/(n+3)\).
+Hence \(I_d(\sigma_{d-1})=0\) for all \(d\ge d_0\).
+Starting at \((d,r)=(d_0,d_0-1)\) and iterating Lemma~\ref{lem:propagation} gives \(I_{d_0+2k}(\sigma_{d_0-1+k})=0\) for all \(k\ge 0\), and multiplying by linear forms covers every \(d\le 2r-d_0+2\).
+\end{proof}
+
+\section*{Reproducibility and AI-assistance disclosure}
+Substantial AI assistance was used in drafting the exposition, designing the modular verification pipeline, and producing the figures; every mathematical proof, character count, and modular Gram certificate was verified directly by exact rational and finite-field computation.
+All scripts reside in \texttt{scripts/} and are orchestrated by \texttt{bash reproduce.sh}:
+\begin{itemize}
+\item \texttt{scripts/verify\_ac06\_secant\_degree.py}: exact rational check of \(I_{\le 13}(\sigma_9)=0\) (obstruction coefficient \(-7/5760\)) and core character routines.
+\item \texttt{scripts/verify\_ac06\_degree14.py}: Stage~1 certificate (\(I_{10}(\sigma_7)=I_{12}(\sigma_8)=I_{14}(\sigma_9)=0\)) at \(p\in\{65521,32749\}\).
+\item \texttt{scripts/verify\_ac06\_degree15.py}: Stage~2 certificate (\(Z_{11,7}=Z_{13,8}=Z_{15,9}=0\)) at \(p\in\{65521,32749\}\).
+\item \texttt{scripts/verify\_ac06\_degree16.py}: Stage~3 characteristic-zero transfer audit (\texttt{--audit-only}) and resumable from-scratch verification (\texttt{--ckpt-dir}) of all \(147\) dense-free degree-\(12\) Gram matrices.
+\item \texttt{scripts/generate\_figures.py}: generates Figures~\ref{fig:staircase}--\ref{fig:collapse} directly from exact routines and \texttt{ac06\_segre5\_deg12\_summary\_65521.json}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{GHL}
+F. Gesmundo, Y. I. Han and B. Lovitz,
+\emph{Linear preservers of secant varieties and other varieties of tensors},
+J. Symbolic Comput. \textbf{131} (2025), 102449.
+\href{https://doi.org/10.1016/j.jsc.2025.102449}{doi:10.1016/j.jsc.2025.102449}.
+
+\bibitem{KM}
+P. Kaski and M. Micha{\l}ek,
+\emph{A universal sequence of tensors for the asymptotic rank conjecture},
+ITCS 2025, LIPIcs \textbf{325}, 64:1--64:24.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2025.64}{doi:10.4230/LIPIcs.ITCS.2025.64}.
+
+\bibitem{LM}
+J. M. Landsberg and L. Manivel,
+\emph{On the ideals of secant varieties of Segre varieties},
+Found. Comput. Math. \textbf{4} (2004), 397--422.
+\href{https://arxiv.org/abs/math/0311388}{arXiv:math/0311388}.
+
+\bibitem{SS}
+J. Sidman and S. Sullivant,
+\emph{Prolongations and computational algebra},
+Canad. J. Math. \textbf{61} (2009), 930--949.
+\href{https://doi.org/10.4153/CJM-2009-047-5}{doi:10.4153/CJM-2009-047-5}.
+
+\end{thebibliography}
+
+\end{document}
